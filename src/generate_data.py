@@ -1,5 +1,8 @@
 import pandas as pd
 import numpy as np
+from pathlib import Path
+
+file_name = "output/medicine_sales.csv"
 
 np.random.seed(42)
 
@@ -18,6 +21,8 @@ for d in dates:
 
 df = pd.DataFrame(data, columns=["date", "medicine", "month", "season", "sales"])
 
-df.to_csv("data/medicine_sales.csv", index=False)
+file_path = Path(file_name)
+file_path.parent.mkdir(parents=True, exist_ok=True)
+df.to_csv(file_path, index=False)
 
-print("Data generated: data/medicine_sales.csv")
+print(f"Data generated: {file_path}")

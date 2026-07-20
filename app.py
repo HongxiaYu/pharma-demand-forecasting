@@ -18,7 +18,7 @@ def predict():
     prediction = model.predict([[month, season]])
 
     return jsonify({
-        "predicted_sales": float(prediction[0])
+        "predicted_sales": float(prediction[0][0])
     })
 
 if __name__ == "__main__":
