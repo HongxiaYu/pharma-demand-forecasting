@@ -9,6 +9,7 @@ This project builds a small demand-forecasting pipeline for pharmaceutical sales
 - Data validation for required columns and missing values
 - Model training with scikit-learn regression models
 - A Flask API for making single-point sales predictions
+- A simple dashboard for model metrics and predictions
 
 ## Project structure
 - `src/generate_data.py` — creates and validates the synthetic sales dataset
@@ -47,6 +48,11 @@ python src/train.py
 ```bash
 python app.py
 ```
+
+### 4. Dashboard URL
+http://127.0.0.1:5000/dashboard
+![alt text](image.png)
+
 
 ## Model comparison and reporting
 After training, the project compares multiple models and saves the results to output files such as:
@@ -92,4 +98,4 @@ Example response:
 ## Future improvements
 - Add real-world pharmaceutical sales data
 - Compare and tune the existing ARIMA and Prophet model paths more deeply
-- Add a frontend dashboard for model metrics and predictions
+- Improve dashboard for model metrics and predictions
