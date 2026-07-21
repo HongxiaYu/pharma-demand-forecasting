@@ -1,0 +1,77 @@
+project: medicine_sales_forecast
+
+version: 1.2.0
+
+active_data: data\20260721195138\medicine_sales.csv
+
+active_model: data\20260721195138\model_linear_regression.pkl
+
+data:
+  active: data\20260721195138\medicine_sales.csv
+  versions:
+  - path: data\20260721195138
+    created: '2026-07-21 19:51:38'
+    description: Generated mock data
+    metrics:
+      samples: 4384
+      features: 8
+  - path: data\20260721194530
+    created: '2026-07-21 19:45:30'
+    description: Generated mock data
+    metrics:
+      samples: 4384
+      features: 8
+
+training:
+  active_model: data\20260721195138\model_linear_regression.pkl
+  versions:
+  - path: data\20260721195138
+    best_model: linear_regression
+    training_data: data\20260721195138\medicine_sales.csv
+    training_start: '2026-07-21 21:24:16'
+    generated_at: '2026-07-21 21:24:39'
+    models:
+    - model: linear_regression
+      test_rmse: 7.086176149316268
+      test_mae: 5.172548047619978
+      test_r2: 0.8446494958573583
+      fit_seconds: 0.026004314422607422
+    - model: random_forest
+      test_rmse: 7.346689531850289
+      test_mae: 5.509882499864449
+      test_r2: 0.833017040702547
+      fit_seconds: 0.2778596878051758
+    - model: gradient_boosting
+      test_rmse: 7.476326049492873
+      test_mae: 5.677480148433933
+      test_r2: 0.8270720291814959
+      fit_seconds: 0.6746735572814941
+    - model: lstm
+      test_rmse: 18.644442019264503
+      test_mae: 14.600977157348911
+      test_r2: -0.07426757811096918
+      fit_seconds: null
+  - path: data\20260721195138
+    best_model: data\20260721195138\model_linear_regression.pkl
+    training_data: data\20260721195138
+    models:
+    - model: linear_regression
+      test_rmse: 7.086176149316268
+      test_mae: 5.172548047619978
+      test_r2: 0.8446494958573583
+      fit_seconds: 0.020998239517211914
+    - model: random_forest
+      test_rmse: 7.34668953185029
+      test_mae: 5.509882499864449
+      test_r2: 0.833017040702547
+      fit_seconds: 0.26076388359069824
+    - model: gradient_boosting
+      test_rmse: 7.476326049492873
+      test_mae: 5.677480148433933
+      test_r2: 0.8270720291814959
+      fit_seconds: 0.522028923034668
+    - model: lstm
+      test_rmse: 18.657072172229867
+      test_mae: 14.607246381507073
+      test_r2: -0.07572353581769797
+      fit_seconds: null

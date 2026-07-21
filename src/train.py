@@ -10,7 +10,9 @@ import matplotlib.pyplot as plt
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 import os
 import csv
+from datetime import datetime
 
+from config import get_active_data_path, update_active_traning_config
 
 def safe_float(value: Any) -> float:
     if isinstance(value, complex):
@@ -35,7 +37,9 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     df["month"] = df["date"].dt.month
     df["weekday"] = df["date"].dt.weekday
     df["is_weekend"] = (df["weekday"] >= 5).astype(int)
-    df["season"] = df["season"].map({"winter": 1, "other": 0})
+    # Map season to numeric values (handle multiple season names from generator)
+    season_map = {"winter": 1.0, "spring": 0.8, "summer": 0.5, "autumn": 0.9, "other": 0.6}
+    df["season"] = df["season"].map(season_map).fillna(0.0)
 
     for col in ["holiday", "promotion"]:
         if col not in df.columns:
@@ -204,8 +208,11 @@ if __name__ == "__main__":
     from sklearn.model_selection import train_test_split
     import pickle
 
+    traning_data_path = get_active_data_path()
+    training_start = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
     # Load data
-    df = pd.read_csv("output/medicine_sales.csv")
+    df = pd.read_csv(traning_data_path)
     df = build_features(df)
 
     feature_columns = [
@@ -221,6 +228,17 @@ if __name__ == "__main__":
 
     x = df[feature_columns]
     y = df["sales"]
+
+    # Impute or fill any remaining missing values so sklearn estimators won't error on NaNs
+    # Use backward-fill then replace remaining NaNs with 0, and ensure numeric dtype
+    x = x.bfill().fillna(0)
+    try:
+        x = x.astype(float)
+    except Exception:
+        # if conversion fails, coerce problematic columns individually
+        for c in x.columns:
+            x[c] = pd.to_numeric(x[c], errors="coerce").fillna(0)
+    y = pd.to_numeric(y, errors="coerce").fillna(0).astype(float)
 
     # time-ordered split
     x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, shuffle=False)
@@ -330,9 +348,8 @@ if __name__ == "__main__":
         pass
 
     # persist outputs
-    out_dir = Path("output")
-    out_dir.mkdir(parents=True, exist_ok=True)
-
+    out_dir = Path(traning_data_path).parent
+    
     # Save best model (try pickle, fallback to model.save for Keras)
     best_model_path = None
     if best_model_obj is not None and best_model_name is not None:
@@ -408,6 +425,16 @@ if __name__ == "__main__":
                     "fit_seconds": mm.get("fit_seconds"),
                 }
             )
+        update_active_traning_config(str(best_model_path), 
+                                     training_info={
+                                         "path": str(out_dir),
+                                         "best_model": str(best_model_name),
+                                         "training_data": str(traning_data_path),
+                                         "training_start": training_start,
+                                         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                                         "models": summary_rows,
+                                         })
+
         df_summary = pd.DataFrame(summary_rows).set_index("model")
 
         # Bar chart of test RMSE
