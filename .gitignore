@@ -3,5 +3,7 @@ __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
+*.pyc
 .vscode/
 output/
+notebooks/
