@@ -1,5 +1,8 @@
+import json
+from pathlib import Path
+
 import pandas as pd
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 
 from src.model import load_model
 
@@ -60,6 +63,38 @@ def build_feature_frame(data):
 @app.route("/")
 def home():
     return "Pharma Demand Forecast API is running"
+
+
+@app.route("/dashboard")
+def dashboard():
+    output_dir = Path("output")
+    metrics_json = output_dir / "metrics.json"
+    metrics_csv = output_dir / "metrics.csv"
+
+    metrics_table = "<p>No metrics file found yet. Train the model first.</p>"
+    chart_labels = []
+    chart_values = []
+    if metrics_csv.exists():
+        table = pd.read_csv(metrics_csv)
+        if "params" in table.columns:
+            table = table.drop(columns=["params"])
+        metrics_table = table.to_html(index=False)
+        chart_labels = [str(value) for value in table.get("model", [])]
+        chart_values = [float(value) for value in table.get("test_r2", [])]
+
+    best_model = "n/a"
+    if metrics_json.exists():
+        with metrics_json.open("r", encoding="utf-8") as handle:
+            metrics_data = json.load(handle)
+        best_model = metrics_data.get("best_model", "n/a")
+
+    return render_template(
+        "dashboard.html",
+        metrics_table=metrics_table,
+        best_model=best_model,
+        chart_labels=chart_labels,
+        chart_values=chart_values,
+    )
 
 
 @app.route("/predict", methods=["POST"])
