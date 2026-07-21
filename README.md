@@ -51,6 +51,7 @@ python app.py
 
 ### 4. Dashboard URL
 http://127.0.0.1:5000/dashboard
+
 ![alt text](image.png)
 
 
